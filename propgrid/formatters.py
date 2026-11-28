@@ -24,7 +24,6 @@ Formatters for converting and validating data values.
 """
 
 import os, sys, errno, copy, re
-import six
 import wx
 
 
@@ -67,14 +66,14 @@ class ChoiceFormatter(Formatter):
         if isinstance(mapping, list):
             mapping = {v: str(v) for v in mapping}
         self.mapping = mapping
-        self.mapping_reverse = {v: k for k, v in six.iteritems(self.mapping)}
+        self.mapping_reverse = {v: k for k, v in self.mapping.items()}
         self.sort = sort
 
     def validValues(self):
         """
         Return list of valid value (id,label) pairs.
         """
-        items = list(six.iteritems(self.mapping))
+        items = list(self.mapping.items())
         if self.sort:
 
             def sort_by_label(item):
@@ -209,7 +208,7 @@ class FormatterMeta(type):
         return type.__new__(cls, classname, bases, newdict)
 
 
-class ObjectIdFormatter(six.with_metaclass(FormatterMeta, Formatter)):
+class ObjectIdFormatter(Formatter, metaclass=FormatterMeta):
     """
     Object ID is assumed to be a large (32 bit?) unsigned integer.
     """
@@ -221,7 +220,7 @@ class ObjectIdFormatter(six.with_metaclass(FormatterMeta, Formatter)):
         return str_value
 
 
-class StringFormatter(six.with_metaclass(FormatterMeta, Formatter)):
+class StringFormatter(Formatter, metaclass=FormatterMeta):
     pass
 
 
@@ -254,7 +253,7 @@ class MoneyFormatter(StringFormatter):
     re_validation = '^(([0-9]+([.][0-9]{2})?)|([0-9]*[.][0-9]{2}))$'
 
 
-class IntFormatter(six.with_metaclass(FormatterMeta, Formatter)):
+class IntFormatter(Formatter, metaclass=FormatterMeta):
     """Signed or unsigned integer."""
 
     #re_validation = '^[-+]?[0-9]+$'
@@ -402,7 +401,7 @@ class UDoubleFormatter(UFloatFormatter):
     pass
 
 
-class TextFormatter(six.with_metaclass(FormatterMeta, Formatter)):
+class TextFormatter(Formatter, metaclass=FormatterMeta):
     pass
 
 
@@ -434,7 +433,7 @@ class PathFormatter(TextFormatter):
         # If this pathname is either not a string or is but is empty, this pathname
         # is invalid.
         try:
-            if not isinstance(pathname, six.string_types) or not pathname:
+            if not isinstance(pathname, str) or not pathname:
                 return False
 
             # Strip this pathname's Windows-specific drive specifier (e.g., `C:\`)
@@ -525,7 +524,7 @@ class PathFormatter(TextFormatter):
             return False
 
 
-class TimeElapsedFormatter(six.with_metaclass(FormatterMeta, Formatter)):
+class TimeElapsedFormatter(Formatter, metaclass=FormatterMeta):
     """Elapsed time string (HH:MM:SS)."""
     re_validation = '^([1][0-2]|[0]?[0-9]):[0-5][0-9](:[0-5][0-9])?$'
 
@@ -640,7 +639,7 @@ class ColorFormatter(Formatter):
         return clr.Set(str_value)
 
     def format(self, value):
-        if isinstance(value, six.string_types):
+        if isinstance(value, str):
             return value
         elif isinstance(value, wx.Colour):
             return value.GetAsString(wx.C2S_HTML_SYNTAX)
@@ -662,7 +661,7 @@ class FontFormatter(Formatter):
         return font.IsOk()
 
     def format(self, value):
-        if isinstance(value, six.string_types):
+        if isinstance(value, str):
             return value
         elif isinstance(value, wx.Font):
             return value.GetNativeFontInfoDesc()

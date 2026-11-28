@@ -1,7 +1,6 @@
 import sys
 import traceback
 import math
-import six
 import wx
 import wx.py.dispatcher as dp
 from .prop import *
@@ -230,7 +229,7 @@ class PropGrid(wx.ScrolledWindow):
 
     def Remove(self, prop, update=True):
         # remove property
-        if isinstance(prop, six.string_types) or isinstance(prop, PropBase):
+        if isinstance(prop, str) or isinstance(prop, PropBase):
             index = self.Index(prop)
         elif isinstance(prop, int):
             index = prop
@@ -285,7 +284,7 @@ class PropGrid(wx.ScrolledWindow):
         if isinstance(prop, PropBase):
             # if prop is a Property instance, simply return
             return prop
-        elif isinstance(prop, six.string_types):
+        elif isinstance(prop, str):
             # search the prop name
             props = [p for p in self._props if p.GetName() == prop]
             if not props:
@@ -405,7 +404,7 @@ class PropGrid(wx.ScrolledWindow):
         if prop.HasChildren() and (not prop.IsExpanded()):
             # move all the children if they are not visible
             indent = prop.GetIndent()
-            for i in six.moves.range(index + 1, self.GetCount()):
+            for i in range(index + 1, self.GetCount()):
                 if self._props[i].GetIndent() <= indent:
                     break
                 props.append(self._props[i])
@@ -423,7 +422,7 @@ class PropGrid(wx.ScrolledWindow):
             index = index + len(props)
 
         # delete the original properties
-        for i in six.moves.range(0, len(props)):
+        for i in range(0, len(props)):
             del self._props[index]
 
         self.UpdateGrid()
@@ -802,7 +801,7 @@ class PropGrid(wx.ScrolledWindow):
         """Control wx mouse capture."""
         if self.HasCapture():
             self.ReleaseMouse()
-        if capture:
+        if capture and not self.HasCapture():
             self.CaptureMouse()
 
     def OnMouseDoubleClick(self, evt):
@@ -964,8 +963,7 @@ class PropGrid(wx.ScrolledWindow):
             # drop the property from the other window, copy it
             indent = PropGrid.drag_prop.GetIndent()
             self.CopyProp(PropGrid.drag_prop, index2)
-            for i in six.moves.range(index + 1,
-                                     PropGrid.drag_pg.GetCount()):
+            for i in range(index + 1, PropGrid.drag_pg.GetCount()):
                 # copy all its children
                 child = PropGrid.drag_pg.Get(i)
                 if child.GetIndent() <= indent:

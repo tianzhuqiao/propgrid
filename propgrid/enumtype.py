@@ -14,7 +14,6 @@
 # The software is licensed according to the terms of the PSF (Python Software
 # Foundation) license found here: http://www.python.org/psf/license/
 
-import six
 
 
 class EnumType(object):
@@ -31,7 +30,7 @@ class EnumType(object):
         for _i, _s in enumerate(args):
             self._items[_i] = _s
             setattr(self, _s, _i)
-        for _s, _i in six.iteritems(kwargs):
+        for _s, _i in kwargs.items():
             self._items[_i] = _s
             setattr(self, _s, _i)
 
@@ -43,7 +42,7 @@ class EnumType(object):
             return False
 
     def __iter__(self):
-        return self.items()
+        return iter(self.items())
 
     def __getitem__(self, key):
         if key in self._items:
@@ -55,7 +54,7 @@ class EnumType(object):
         return len(self._items)
 
     def items(self):
-        return list(six.iteritems(self._items))
+        return list(self._items.items())
 
     def names(self):
         return list(self._items.keys())

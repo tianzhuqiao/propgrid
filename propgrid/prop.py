@@ -1,7 +1,6 @@
 import sys
 import traceback
 import copy
-import six
 import wx
 import wx.adv
 from .validators import *
@@ -679,7 +678,7 @@ class PropGeneric(PropBase):
         if rc.Contains(pt):
             return 'top_edge'
 
-        for k, v in six.iteritems(self.regions):
+        for k, v in self.regions.items():
             if v.Contains(pt):
                 return k
 
@@ -1100,6 +1099,7 @@ class PropChoice(PropControl):
         if self.window is None:
             return None
 
+        value = None
         sel = self.window.GetSelection()
         if sel >= 0 and sel < self.window.GetCount():
             value = self.window.GetString(sel)
